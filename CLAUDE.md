@@ -49,7 +49,7 @@ No unit tests, linter, or build pipeline exist in this module. A Playwright E2E 
 ### DI Configuration
 
 - **`etc/di.xml`** — Registers the Transactions plugin (`hyva_mondu_context_plugin`)
-- **`etc/frontend/di.xml`** — Maps all 5 Mondu payment method codes (`mondu`, `mondusepa`, `monduinstallment`, `monduinstallmentbyinvoice`, `mondupaynow`) to `MonduPlaceOrderService` via `PlaceOrderServiceProvider`
+- **`etc/frontend/di.xml`** — Maps all 6 Mondu payment method codes (`mondu`, `mondusepa`, `monduinstallment`, `monduinstallmentbyinvoice`, `mondupaynow`, `mondubillingstatement`) to `MonduPlaceOrderService` via `PlaceOrderServiceProvider`
 
 ### Frontend
 
