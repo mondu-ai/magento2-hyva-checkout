@@ -14,6 +14,8 @@
                       xsi:type="object">Mondu\MonduPaymentHyva\Model\Checkout\Payment\MonduPlaceOrderService</item>
                 <item name="mondupaynow"
                       xsi:type="object">Mondu\MonduPaymentHyva\Model\Checkout\Payment\MonduPlaceOrderService</item>
+                <item name="mondubillingstatement"
+                      xsi:type="object">Mondu\MonduPaymentHyva\Model\Checkout\Payment\MonduPlaceOrderService</item>
             </argument>
         </arguments>
     </type>
