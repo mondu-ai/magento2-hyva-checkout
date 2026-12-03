@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Magento 2 module (`Mondu_MonduPaymentHyva`) that adds Hyva Checkout compatibility for the Mondu payment module (`Mondu_Mondu`). It bridges Mondu's B2B payment methods (invoice, SEPA, installment, installment by invoice, pay now) with Hyva's Magewire-based checkout.
+Magento 2 module (`Mondu_MonduPaymentHyva`) that adds Hyva Checkout compatibility for the Mondu payment module (`Mondu_Mondu`). It bridges Mondu's B2B payment methods (invoice, SEPA, installment, installment by invoice, pay now, pay on account) with Hyva's Magewire-based checkout.
 
-**Package:** `mondu/magento2-hyva-payment` (v1.2.0)
+**Package:** `mondu/magento2-hyva-payment` (v1.3.0)
 **Namespace:** `Mondu\MonduPaymentHyva`
-**Dependencies:** PHP >=8.2, Magento CE 2.4.7+, `mondu/magento2-payment` ^3.1.0 (the release with buyer onboarding, PT-3937), `hyva-themes/magento2-hyva-checkout` ^1.3
+**Dependencies:** PHP >=8.2, Magento CE 2.4.7+, `mondu/magento2-payment` ^3.2.0 (the release with Pay on account, PT-5901), `hyva-themes/magento2-hyva-checkout` ^1.3
 
 ## Common Commands
 
