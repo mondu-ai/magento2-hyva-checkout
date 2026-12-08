@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mondu\MonduPaymentHyva\ViewModel;
 
 use Exception;
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
@@ -23,6 +24,7 @@ class PaymentContent implements ArgumentInterface
      * @param BuyerStatus $buyerStatus
      * @param ConfigProvider $monduConfig
      * @param PriceCurrencyInterface $priceCurrency
+     * @param CheckoutSession $checkoutSession
      */
     public function __construct(
         private readonly ScopeConfigInterface $scopeConfig,
@@ -31,6 +33,7 @@ class PaymentContent implements ArgumentInterface
         private readonly BuyerStatus $buyerStatus,
         private readonly ConfigProvider $monduConfig,
         private readonly PriceCurrencyInterface $priceCurrency,
+        private readonly CheckoutSession $checkoutSession,
     ) {
     }
 
@@ -57,25 +60,56 @@ class PaymentContent implements ArgumentInterface
      */
     public function getAvailablePurchasingLimit(): string
     {
+        $limitCents = $this->getAvailablePurchasingLimitCents();
+
+        return $limitCents === null ? '' : $this->priceCurrency->format($limitCents / 100, false);
+    }
+
+    /**
+     * Checks whether the order total exceeds the available purchasing limit, so Mondu will likely decline it.
+     *
+     * @return bool
+     */
+    public function isPurchasingLimitInsufficient(): bool
+    {
+        $limitCents = $this->getAvailablePurchasingLimitCents();
+        if ($limitCents === null) {
+            return false;
+        }
+
+        try {
+            $grandTotal = (float) $this->checkoutSession->getQuote()->getGrandTotal();
+        } catch (Exception $e) {
+            return false;
+        }
+
+        return (int) round($grandTotal * 100) > $limitCents;
+    }
+
+    /**
+     * Returns the amount in cents an approved Mondu buyer can spend on one order, or null when there is none.
+     *
+     * @return int|null
+     */
+    private function getAvailablePurchasingLimitCents(): ?int
+    {
         $customerId = (int) $this->customerSession->getCustomerId();
         if (!$customerId || !$this->monduConfig->isBuyerOnboardingEnabled()) {
-            return '';
+            return null;
         }
 
         try {
             $websiteId = (int) $this->storeManager->getStore()->getWebsiteId();
             $buyer = $this->buyerStatus->getBuyerForCustomer($customerId, $websiteId);
         } catch (Exception $e) {
-            return '';
+            return null;
         }
 
-        if (!$buyer
-            || $buyer['state'] !== BuyerStatus::STATE_ACCEPTED
-            || !isset($buyer['max_purchase_value_cents'])
-        ) {
-            return '';
+        $approved = $buyer && $buyer['state'] === BuyerStatus::STATE_ACCEPTED;
+        if (!$approved || !isset($buyer['max_purchase_value_cents'])) {
+            return null;
         }
 
-        return $this->priceCurrency->format((int) $buyer['max_purchase_value_cents'] / 100, false);
+        return (int) $buyer['max_purchase_value_cents'];
     }
 }
