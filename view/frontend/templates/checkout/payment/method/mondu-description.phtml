@@ -31,10 +31,24 @@ $netTermComponent = isset($magewire) && $magewire instanceof NetTerm ? $magewire
 ?>
 <div class="mondu-payment-content space-y-4">
     <?php if ($purchasingLimit !== ''): ?>
-        <p class="mondu-buyer-limit-info rounded bg-green-50 px-3 py-2 text-sm text-gray-700">
-            <?= $escaper->escapeHtml(__('Your available Mondu purchasing limit:')) ?>
-            <strong><?= $escaper->escapeHtml($purchasingLimit) ?></strong>
-        </p>
+        <?php $limitInsufficient = $paymentContent->isPurchasingLimitInsufficient(); ?>
+        <?php // Inline colours, the yellow is not in the compiled Tailwind CSS of every theme. ?>
+        <div class="mondu-buyer-limit-info rounded px-3 py-2 text-sm text-gray-700"
+             style="<?= $limitInsufficient
+                 ? 'background: #fff4d6; border: 1px solid #f3c74f;'
+                 : 'background: #e6f4ea; border: 1px solid transparent;' ?>">
+            <p>
+                <?= $escaper->escapeHtml(__('Your available Mondu purchasing limit:')) ?>
+                <strong><?= $escaper->escapeHtml($purchasingLimit) ?></strong>
+            </p>
+            <?php if ($limitInsufficient): ?>
+                <p class="mondu-buyer-limit-warning mt-1">
+                    <?= $escaper->escapeHtml(
+                        __('Your purchasing limit may not be sufficient for a successful order.')
+                    ) ?>
+                </p>
+            <?php endif ?>
+        </div>
     <?php endif ?>
     <?php if ($description !== ''): ?>
         <div class="mondu-payment-description text-gray-700">
